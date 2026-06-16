@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Piano Tune Pro v4.1</title>
+<style>
+  :root {
+    --bg:#1a1a2e; --panel:#16213e; --card:#0f3460; --accent:#00d4ff;
+    --accent2:#7b2fff; --green:#00e676; --yellow:#ffd600; --red:#ff1744;
+    --orange:#ff6d00; --text:#e0e0e0; --text2:#90caf9; --border:#1e3a5f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh;}
+  .header{background:linear-gradient(135deg,#0d0d1a,#1a1a2e);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .logo-text{font-size:18px;font-weight:700;letter-spacing:2px;color:white;}
+  .logo-sub{font-size:10px;color:var(--text2);letter-spacing:4px;}
+  .header-right{display:flex;align-items:center;gap:12px;}
+  .status-badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:1px;}
+  .status-badge.ready{background:rgba(0,230,118,.15);color:var(--green);border:1px solid var(--green);}
+  .status-badge.active{background:rgba(0,212,255,.15);color:var(--accent);border:1px solid var(--accent);}
+  .main{display:grid;grid-template-columns:250px 1fr 220px;height:calc(100vh - 57px);}
+  .left-panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;}
+  .section{background:var(--card);border-radius:10px;padding:11px;border:1px solid var(--border);}
+  .section-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text2);margin-bottom:9px;text-transform:uppercase;}
+  .pitch-display{text-align:center;margin-bottom:8px;}
+  .pitch-value{font-size:30px;font-weight:700;color:white;line-height:1;}
+  .pitch-unit{font-size:12px;color:var(--text2);}
+  .pitch-controls{display:flex;gap:6px;align-items:center;}
+  .pitch-btn{background:var(--border);border:none;color:var(--text);width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:16px;}
+  .pitch-btn:hover{background:var(--accent);color:black;}
+  .pitch-input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);color:white;padding:6px 8px;border-radius:6px;font-size:14px;text-align:center;}
+  .quick-pitch{display:flex;gap:4px;margin-top:7px;}
+  .ctrl-btn{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--text);font-size:11px;cursor:pointer;transition:all .2s;}
+  .ctrl-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .ctrl-btn.accent{background:rgba(0,212,255,.1);border-color:var(--accent);color:var(--accent);}
+  .type-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+  .type-btn{background:rgba(0,0,0,.3);border:1px solid var(--border);color:var(--text);padding:7px 5px;border-radius:7px;cursor:pointer;font-size:11px;text-align:center;transition:all .2s;}
+  .type-btn:hover{border-color:var(--accent);}
+  .type-btn.active{background:rgba(0,212,255,.15);border-color:var(--accent);color:var(--accent);}
+  .type-btn .ti{font-size:16px;display:block;margin-bottom:2px;}
+  .ih-toggle{display:flex;gap:5px;}
+  .ih-btn{flex:1;padding:6px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:11px;cursor:pointer;transition:all .2s;text-align:center;}
+  .ih-btn.active{background:rgba(123,47,255,.2);border-color:var(--accent2);color:var(--accent2);}
+  .ih-val{text-align:center;font-size:20px;font-weight:700;color:var(--accent2);margin-top:5px;}
+  .stretch-list{display:flex;flex-direction:column;gap:3px;}
+  .stretch-item{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:6px;cursor:pointer;border:1px solid transparent;transition:all .2s;}
+  .stretch-item:hover{background:rgba(255,255,255,.04);}
+  .stretch-item.active{background:rgba(0,212,255,.1);border-color:var(--accent);}
+  .stretch-dot{width:7px;height:7px;border-radius:50%;background:var(--border);flex-shrink:0;}
+  .stretch-item.active .stretch-dot{background:var(--accent);}
+  .stretch-name{font-size:11px;flex:1;}
+  .stretch-desc{font-size:10px;color:var(--text2);}
+  .history-list{display:flex;flex-direction:column;gap:3px;max-height:110px;overflow-y:auto;}
+  .history-item{padding:5px 7px;background:rgba(0,0,0,.2);border-radius:5px;font-size:11px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1px solid transparent;}
+  .history-item:hover{border-color:var(--border);}
+  .center-panel{display:flex;flex-direction:column;overflow:hidden;}
+  .mode-tabs{display:flex;gap:1px;padding:0 16px;background:#0a0f1a;padding-top:9px;}
+  .mode-tab{flex:1;padding:7px;text-align:center;font-size:10px;font-weight:600;letter-spacing:1px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);transition:all .2s;}
+  .mode-tab.active{color:var(--accent);border-color:var(--accent);}
+  .note-section{background:linear-gradient(180deg,#0d1117,#0f1e33);padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;}
+  .current-note{text-align:center;min-width:90px;}
+  .note-name-big{font-size:64px;font-weight:900;color:white;line-height:1;letter-spacing:-2px;}
+  .note-octave{font-size:26px;color:var(--accent);font-weight:700;vertical-align:super;}
+  .temp-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;background:rgba(123,47,255,.2);color:var(--accent2);border:1px solid var(--accent2);margin-top:3px;}
+  .note-info-row{display:flex;gap:10px;flex:1;}
+  .info-box{flex:1;background:rgba(0,0,0,.3);border-radius:9px;padding:8px 12px;border:1px solid var(--border);}
+  .info-box-label{font-size:10px;color:var(--text2);letter-spacing:1px;margin-bottom:3px;}
+  .info-box-value{font-size:18px;font-weight:700;color:white;}
+  .info-box-unit{font-size:10px;color:var(--text2);margin-left:2px;}
+  .info-box.highlight .info-box-value{color:var(--accent);}
+  .info-box.ih-box .info-box-value{color:var(--accent2);}
+  .spinner-section{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;background:#0a0f1a;position:relative;overflow:hidden;}
+  .spinner-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,212,255,.03) 0%,transparent 70%);}
+  .spinner-container{position:relative;width:280px;height:280px;}
+  .spinner-ring{position:absolute;inset:0;border-radius:50%;}
+  .spinner-ring-outer{border:2px solid rgba(0,212,255,.1);}
+  .spinner-ring-mid{inset:20px;border:1px solid rgba(0,212,255,.07);}
+  .spinner-ring-inner{inset:50px;border:1px solid rgba(0,212,255,.05);}
+  .spinner-canvas{width:280px;height:280px;}
+  .spinner-center-info{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;}
+  .spinner-cents{font-size:34px;font-weight:900;line-height:1;transition:color .3s;}
+  .spinner-cents-label{font-size:10px;color:var(--text2);letter-spacing:1px;margin-top:3px;}
+  .meter-section{padding:10px 20px;background:#0a0f1a;border-top:1px solid var(--border);}
+  .meter-label-row{display:flex;justify-content:space-between;margin-bottom:5px;font-size:10px;color:var(--text2);}
+  .meter-bar-wrap{position:relative;height:16px;background:rgba(0,0,0,.4);border-radius:8px;border:1px solid var(--border);overflow:visible;}
+  .meter-zones{position:absolute;inset:0;display:flex;border-radius:8px;overflow:hidden;}
+  .meter-zone{flex:1;}
+  .zone-red-l{background:rgba(255,23,68,.12);}
+  .zone-orange-l{background:rgba(255,109,0,.1);}
+  .zone-yellow-l{background:rgba(255,214,0,.1);}
+  .zone-green{background:rgba(0,230,118,.15);}
+  .zone-yellow-r{background:rgba(255,214,0,.1);}
+  .zone-orange-r{background:rgba(255,109,0,.1);}
+  .zone-red-r{background:rgba(255,23,68,.12);}
+  .meter-needle{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--accent);box-shadow:0 0 8px var(--accent);transform:translateX(-50%);transition:left .08s ease;left:50%;}
+  .meter-needle.sharp{background:var(--red);box-shadow:0 0 8px var(--red);}
+  .meter-needle.flat{background:var(--yellow);box-shadow:0 0 8px var(--yellow);}
+  .meter-needle.intune{background:var(--green);box-shadow:0 0 12px var(--green);}
+  .overpull-bar{padding:6px 16px;background:#0a0f1a;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+  .overpull-label{font-size:10px;color:var(--text2);letter-spacing:1px;width:76px;}
+  .overpull-slider{flex:1;accent-color:var(--accent);}
+  .overpull-val{font-size:13px;color:var(--accent);font-weight:700;width:34px;text-align:right;}
+  .mic-section{padding:10px 16px 12px;background:#0a0f1a;display:flex;gap:16px;justify-content:center;align-items:center;}
+  .mic-btn{
+    width:72px; height:72px; border-radius:50%; border:none; cursor:pointer;
+    font-size:30px; transition:all .3s;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .mic-btn.off{
+    background:linear-gradient(145deg, #1e3a5f, #0f2a4a);
+    border:2px solid #2196f3;
+    box-shadow: 0 0 0 3px rgba(33,150,243,0.2), 0 4px 15px rgba(0,0,0,0.5);
+  }
+  .mic-btn.off:hover{
+    background:linear-gradient(145deg,#1565c0,#0d47a1);
+    box-shadow: 0 0 0 4px rgba(33,150,243,0.4), 0 4px 20px rgba(0,0,0,0.5);
+    transform:scale(1.05);
+  }
+  .mic-btn.on{
+    background:linear-gradient(135deg,#00d4ff,#7b2fff);
+    box-shadow:0 0 0 4px rgba(0,212,255,0.3), 0 0 25px rgba(0,212,255,0.6);
+    animation:pulse 1.5s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 4px rgba(0,212,255,0.3), 0 0 25px rgba(0,212,255,0.6);}
+    50%{box-shadow:0 0 0 8px rgba(0,212,255,0.15), 0 0 40px rgba(0,212,255,0.8);}
+  }
+  .mic-controls{display:flex;flex-direction:column;gap:5px;}
+
+  /* ── KEYBOARD ── */
+  .keyboard-section{padding:8px 14px 12px;background:#0a0d14;border-top:1px solid var(--border);}
+  .keyboard-label{font-size:10px;color:var(--text2);letter-spacing:1px;margin-bottom:6px;}
+  .keyboard-outer{
+    overflow-x:auto; padding:6px 8px 6px;
+    background:#1a1a1a;
+    border-radius:6px;
+    border:2px solid #111;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,0.8);
+  }
+  /* 88건반: white key width=14px, black=9px */
+  .keyboard{position:relative;height:90px;user-select:none;}
+  /* ── 흰건반 ── */
+  .wkey{
+    position:absolute; top:0; z-index:1;
+    background: linear-gradient(175deg,
+      #ececec 0%, #ffffff 15%, #f8f8f8 70%, #d8d8d8 100%);
+    border-left:1px solid #b0b0b0;
+    border-right:1px solid #b0b0b0;
+    border-bottom:1px solid #999;
+    border-radius:0 0 4px 4px;
+    cursor:pointer; transition:background .12s;
+  }
+  .wkey:hover{
+    background:linear-gradient(175deg,#dbeeff 0%,#c8e6ff 50%,#b8d9f0 100%);
+  }
+  .wkey.active-key{
+    background:linear-gradient(175deg,#64b5f6 0%,#1e88e5 60%,#1565c0 100%)!important;
+    border-color:#0d47a1!important;
+    box-shadow:0 0 10px rgba(30,136,229,0.7)!important;
+  }
+  .wkey.detected-key{
+    background:linear-gradient(175deg,#ffe082 0%,#ffb300 60%,#ff8f00 100%)!important;
+    border-color:#e65100!important;
+    box-shadow:0 0 12px rgba(255,179,0,0.8)!important;
+  }
+  .wkey.tuned{
+    background:linear-gradient(175deg,#c8e6c9 0%,#81c784 60%,#4caf50 100%)!important;
+    border-color:#388e3c!important;
+  }
+  /* ── 검은건반 ── */
+  .bkey{
+    position:absolute; top:0; z-index:3;
+    background:linear-gradient(175deg,
+      #3a3a3a 0%, #222 20%, #111 65%, #1a1a1a 100%);
+    border-left:1px solid #000;
+    border-right:1px solid #000;
+    border-bottom:2px solid #000;
+    border-radius:0 0 4px 4px;
+    cursor:pointer; transition:background .12s;
+    box-shadow:
+      2px 5px 8px rgba(0,0,0,0.8),
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 1px 0 0 rgba(255,255,255,0.06);
+  }
+  .bkey::after{
+    content:'';
+    position:absolute; top:4px; left:2px; right:2px; height:30%;
+    background:linear-gradient(180deg,rgba(255,255,255,0.08),transparent);
+    border-radius:2px;
+  }
+  .bkey:hover{
+    background:linear-gradient(175deg,#1565c0 0%,#0d47a1 60%,#0a3880 100%);
+  }
+  .bkey.active-key{
+    background:linear-gradient(175deg,#00acc1 0%,#006064 100%)!important;
+    box-shadow:0 0 10px rgba(0,212,255,0.8)!important;
+  }
+  .bkey.detected-key{
+    background:linear-gradient(175deg,#ff8f00 0%,#e65100 100%)!important;
+    box-shadow:0 0 12px rgba(255,109,0,0.9)!important;
+  }
+  .bkey.tuned{
+    background:linear-gradient(175deg,#2e7d32 0%,#1b5e20 100%)!important;
+    box-shadow:0 0 8px rgba(76,175,80,0.6)!important;
+  }
+
+  .right-panel{background:var(--panel);border-left:1px solid var(--border);overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;}
+  .graph-canvas-wrap{background:rgba(0,0,0,.3);border-radius:8px;border:1px solid var(--border);padding:7px;}
+  #tuningGraph{width:100%;height:150px;}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+  .stat-box{background:rgba(0,0,0,.3);border-radius:7px;padding:7px;border:1px solid var(--border);text-align:center;}
+  .stat-val{font-size:17px;font-weight:700;color:white;}
+  .stat-lbl{font-size:9px;color:var(--text2);letter-spacing:1px;margin-top:2px;}
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+  /* ═══════════════════════════════════════════
+     모바일 / 태블릿 반응형
+  ═══════════════════════════════════════════ */
+
+  /* 공통: 터치 타겟 최소화 방지 */
+  @media (max-width: 900px) {
+    /* 헤더 */
+    .logo-sub { display:none; }
+    .logo-text { font-size:15px; }
+
+    /* 3열 → 1열 세로 스택 */
+    .main {
+      display:flex;
+      flex-direction:column;
+      height:auto;
+      min-height:calc(100vh - 52px);
+      overflow-y:auto;
+    }
+
+    /* 좌측 패널: 수평 스크롤 가능한 탭 영역으로 */
+    .left-panel {
+      flex-direction:row;
+      overflow-x:auto;
+      overflow-y:hidden;
+      gap:8px;
+      padding:8px;
+      min-height:auto;
+      border-right:none;
+      border-bottom:1px solid var(--border);
+      flex-shrink:0;
+    }
+    .left-panel .section {
+      min-width:180px;
+      flex-shrink:0;
+    }
+    /* 기준피치 섹션은 항상 보이게 */
+    .left-panel .section:first-child { min-width:200px; }
+
+    /* 우측 패널: 하단에 배치, 수평 행 */
+    .right-panel {
+      flex-direction:row;
+      overflow-x:auto;
+      padding:8px;
+      gap:8px;
+      border-left:none;
+      border-top:1px solid var(--border);
+    }
+    .right-panel .section {
+      min-width:180px;
+      flex-shrink:0;
+    }
+
+    /* 센터 패널 */
+    .center-panel { flex:1; min-width:0; }
+
+    /* 스피너 작게 */
+    .spinner-container { width:220px; height:220px; }
+    .spinner-canvas { width:220px; height:220px; }
+
+    /* 음표 표시 영역 */
+    .note-section { flex-wrap:wrap; gap:8px; padding:10px; }
+    .current-note { min-width:70px; }
+    .note-name-big { font-size:48px; }
+    .note-info-row { flex-wrap:wrap; }
+    .info-box { min-width:calc(50% - 5px); }
+
+    /* 건반 */
+    .keyboard-section { padding:6px 8px 8px; }
+  }
+
+  /* ── 세로모드 스마트폰 (max 480px) ── */
+  @media (max-width: 480px) {
+    .header { padding:6px 10px; }
+    .logo-icon { width:28px; height:28px; font-size:14px; }
+    .logo-text { font-size:13px; letter-spacing:1px; }
+    #currentTime { display:none; }
+
+    .left-panel { gap:6px; padding:6px; }
+    .left-panel .section { min-width:160px; padding:8px; }
+    .section-title { font-size:9px; margin-bottom:6px; }
+
+    /* 모드탭 작게 */
+    .mode-tab { font-size:9px; padding:5px 2px; letter-spacing:0; }
+
+    /* 음이름 */
+    .note-name-big { font-size:40px; }
+    .note-octave { font-size:20px; }
+    .info-box { padding:6px 8px; }
+    .info-box-value { font-size:15px; }
+    .info-box-label { font-size:9px; }
+
+    /* 스피너 더 작게 */
+    .spinner-section { padding:8px; }
+    .spinner-container { width:180px; height:180px; }
+    .spinner-canvas { width:180px; height:180px; }
+    .spinner-cents { font-size:26px; }
+
+    /* 미터 */
+    .meter-section { padding:8px 12px; }
+    .meter-label-row { font-size:9px; }
+
+    /* 마이크 버튼 */
+    .mic-section { padding:8px; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .mic-btn { width:60px; height:60px; font-size:24px; }
+    .mic-controls { flex-direction:row; flex-wrap:wrap; gap:4px; justify-content:center; }
+    .ctrl-btn { padding:5px 8px; font-size:10px; }
+
+    /* 건반 레이블 */
+    .keyboard-label { font-size:9px; }
+
+    /* 우측 패널 */
+    .right-panel .section { min-width:160px; }
+    .stats-grid { grid-template-columns:1fr 1fr; gap:4px; }
+    .stat-val { font-size:15px; }
+  }
+
+  /* ── 가로모드 스마트폰 (landscape, max-height 500px) ── */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .main {
+      display:grid;
+      grid-template-columns:180px 1fr;
+      grid-template-rows:1fr;
+      height:calc(100vh - 46px);
+      overflow:hidden;
+    }
+
+    /* 헤더 축소 */
+    .header { padding:4px 12px; }
+    .logo-icon { width:26px; height:26px; font-size:13px; }
+    .logo-text { font-size:13px; }
+    .logo-sub { display:none; }
+
+    /* 좌측: 세로 스크롤 */
+    .left-panel {
+      flex-direction:column;
+      overflow-y:auto;
+      overflow-x:hidden;
+      height:100%;
+      border-right:1px solid var(--border);
+      border-bottom:none;
+      padding:6px;
+      gap:6px;
+    }
+    .left-panel .section { min-width:unset; }
+
+    /* 우측 패널 숨기기 (공간 부족) */
+    .right-panel { display:none; }
+
+    /* 센터: 세로 스크롤 */
+    .center-panel {
+      overflow-y:auto;
+      height:100%;
+    }
+
+    /* 스피너 아주 작게 */
+    .spinner-section { padding:4px; flex:0; min-height:160px; }
+    .spinner-container { width:150px; height:150px; }
+    .spinner-canvas { width:150px; height:150px; }
+    .spinner-cents { font-size:22px; }
+
+    /* 음표 영역 */
+    .note-section { padding:6px 10px; gap:8px; }
+    .note-name-big { font-size:38px; }
+    .note-info-row { flex-wrap:wrap; gap:5px; }
+    .info-box { min-width:calc(50% - 3px); padding:5px 8px; }
+    .info-box-value { font-size:14px; }
+
+    /* 모드탭 */
+    .mode-tab { font-size:9px; padding:4px 2px; }
+
+    /* 미터 */
+    .meter-section { padding:6px 14px; }
+
+    /* 마이크 */
+    .mic-section { padding:5px; gap:8px; }
+    .mic-btn { width:50px; height:50px; font-size:20px; }
+    .mic-controls { flex-direction:row; gap:4px; }
+    .ctrl-btn { padding:4px 8px; font-size:10px; }
+
+    /* 건반 */
+    .keyboard-section { padding:4px 8px 6px; }
+  }
+
+  /* ── 태블릿 세로 (481px ~ 900px) ── */
+  @media (min-width:481px) and (max-width:900px) and (orientation:portrait) {
+    .main { display:flex; flex-direction:column; height:auto; }
+
+    .left-panel {
+      flex-direction:row;
+      overflow-x:auto;
+      border-right:none;
+      border-bottom:1px solid var(--border);
+      min-height:auto;
+      padding:8px;
+    }
+    .left-panel .section { min-width:185px; flex-shrink:0; }
+
+    .right-panel {
+      flex-direction:row;
+      overflow-x:auto;
+      border-left:none;
+      border-top:1px solid var(--border);
+      padding:8px;
+    }
+    .right-panel .section { min-width:200px; flex-shrink:0; }
+
+    .spinner-container { width:240px; height:240px; }
+    .spinner-canvas { width:240px; height:240px; }
+
+    .note-name-big { font-size:54px; }
+    .info-box-value { font-size:16px; }
+  }
+
+  /* ── 태블릿 가로 (900px ~ 1100px) ── */
+  @media (min-width:901px) and (max-width:1100px) {
+    .main { grid-template-columns:200px 1fr 180px; }
+    .spinner-container { width:240px; height:240px; }
+    .spinner-canvas { width:240px; height:240px; }
+    .left-panel .section { padding:9px; }
+    .right-panel .section { padding:9px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🎹</div>
+    <div>
+      <div class="logo-text">PIANO TUNE PRO</div>
+      <div class="logo-sub">PROFESSIONAL TUNING SYSTEM v4.1</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="statusBadge" class="status-badge ready">● STANDBY</div>
+    <div style="font-size:11px;color:var(--text2)" id="currentTime">--:--</div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="section">
+      <div class="section-title">기준 피치 (A4)</div>
+      <div class="pitch-display">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:3px;">REFERENCE PITCH</div>
+        <div class="pitch-value" id="pitchDisplay">440.0</div>
+        <div class="pitch-unit">Hz</div>
+      </div>
+      <div class="pitch-controls">
+        <button class="pitch-btn" onclick="changePitch(-1)">−</button>
+        <input class="pitch-input" style="flex:1" type="number" id="pitchInput" value="440.0" step="0.5" min="415" max="466" onchange="updatePitchFromInput()">
+        <button class="pitch-btn" onclick="changePitch(1)">+</button>
+      </div>
+      <div class="quick-pitch">
+        <button class="ctrl-btn" style="flex:1;font-size:10px" onclick="setPitch(440)">440</button>
+        <button class="ctrl-btn" style="flex:1;font-size:10px" onclick="setPitch(441)">441</button>
+        <button class="ctrl-btn" style="flex:1;font-size:10px" onclick="setPitch(442)">442</button>
+        <button class="ctrl-btn" style="flex:1;font-size:10px" onclick="setPitch(443)">443</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">피아노 타입</div>
+      <div class="type-grid">
+        <button class="type-btn" onclick="setPianoType('upright_small',this)"><span class="ti">🎹</span>소형 업라이트</button>
+        <button class="type-btn active" onclick="setPianoType('upright_mid',this)"><span class="ti">🎹</span>중형 업라이트</button>
+        <button class="type-btn" onclick="setPianoType('grand',this)"><span class="ti">🎵</span>그랜드</button>
+        <button class="type-btn" onclick="setPianoType('concert',this)"><span class="ti">🎼</span>콘서트</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">인하모니시티 (IH)</div>
+      <div class="ih-toggle">
+        <button class="ih-btn active" onclick="setIH('off',this)">OFF</button>
+        <button class="ih-btn" onclick="setIH('low',this)">LOW</button>
+        <button class="ih-btn" onclick="setIH('mid',this)">MID</button>
+        <button class="ih-btn" onclick="setIH('high',this)">HIGH</button>
+      </div>
+      <div class="ih-val" id="ihValDisplay">0.00¢</div>
+      <div style="font-size:10px;color:var(--text2);text-align:center">현재 음 IH 보정값</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">스트레치 스타일</div>
+      <div class="stretch-list" id="stretchList">
+        <div class="stretch-item active" onclick="setStretch('pure',this)">
+          <div class="stretch-dot"></div><div><div class="stretch-name">Pure Octave</div><div class="stretch-desc">순수 옥타브 기준</div></div>
+        </div>
+        <div class="stretch-item" onclick="setStretch('rct',this)">
+          <div class="stretch-dot"></div><div><div class="stretch-name">RCT Standard</div><div class="stretch-desc">표준 스트레치</div></div>
+        </div>
+        <div class="stretch-item" onclick="setStretch('wide',this)">
+          <div class="stretch-dot"></div><div><div class="stretch-name">Wide</div><div class="stretch-desc">와이드 스트레치</div></div>
+        </div>
+        <div class="stretch-item" onclick="setStretch('concert',this)">
+          <div class="stretch-dot"></div><div><div class="stretch-name">Concert</div><div class="stretch-desc">콘서트 스타일</div></div>
+        </div>
+        <div class="stretch-item" onclick="setStretch('pure12',this)">
+          <div class="stretch-dot"></div><div><div class="stretch-name">Pure 12th</div><div class="stretch-desc">순수 12도 스타일</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">피아노 정보</div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <input class="pitch-input" placeholder="브랜드 (예: Yamaha)" id="pianoBrand" style="text-align:left;padding:6px 9px;">
+        <input class="pitch-input" placeholder="모델명" id="pianoModel" style="text-align:left;padding:6px 9px;">
+        <input class="pitch-input" placeholder="시리얼 번호" id="pianoSerial" style="text-align:left;padding:6px 9px;">
+        <input class="pitch-input" placeholder="고객명" id="customerName" style="text-align:left;padding:6px 9px;">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">튜닝 기록</div>
+      <div class="history-list" id="historyList">
+        <div style="font-size:11px;color:var(--text2);text-align:center;padding:10px;">기록 없음</div>
+      </div>
+      <button class="ctrl-btn" style="width:100%;margin-top:7px;" onclick="saveRecord()">💾 기록 저장</button>
+      <button class="ctrl-btn" style="width:100%;margin-top:4px;" onclick="exportJSON()">📄 JSON 내보내기</button>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center-panel">
+    <div class="mode-tabs">
+      <div class="mode-tab active" onclick="setMode('fine',this)">FINE TUNE</div>
+      <div class="mode-tab" onclick="setMode('smart',this)">SMART TUNE</div>
+      <div class="mode-tab" onclick="setMode('concert',this)">CONCERT</div>
+      <div class="mode-tab" onclick="setMode('pitch_raise',this)">PITCH RAISE</div>
+      <div class="mode-tab" onclick="setMode('aural',this)">AURAL</div>
+    </div>
+
+    <div class="note-section">
+      <div class="current-note">
+        <div class="note-name-big" id="noteNameBig">A<span class="note-octave" id="noteOctaveBig">4</span></div>
+        <div><span class="temp-badge">EQUAL</span></div>
+      </div>
+      <div class="note-info-row">
+        <div class="info-box highlight">
+          <div class="info-box-label">감지 주파수</div>
+          <div><span class="info-box-value" id="detectedHz">–</span><span class="info-box-unit">Hz</span></div>
+          <div style="font-size:9px;color:var(--text2);margin-top:2px;" id="detectedNoteName">–</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">목표 주파수</div>
+          <div><span class="info-box-value" id="targetHz">440.0</span><span class="info-box-unit">Hz</span></div>
+        </div>
+        <div class="info-box ih-box">
+          <div class="info-box-label">IH 보정값</div>
+          <div><span class="info-box-value" id="ihCorr">0.00</span><span class="info-box-unit">¢</span></div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">오버풀</div>
+          <div><span class="info-box-value" id="overpullDisp">0</span><span class="info-box-unit">%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spinner-section">
+      <div class="spinner-bg"></div>
+      <div class="spinner-container">
+        <div class="spinner-ring spinner-ring-outer"></div>
+        <div class="spinner-ring spinner-ring-mid"></div>
+        <div class="spinner-ring spinner-ring-inner"></div>
+        <canvas class="spinner-canvas" id="spinnerCanvas" width="280" height="280"></canvas>
+        <div class="spinner-center-info">
+          <div class="spinner-cents" id="spinnerCents">+0.00</div>
+          <div class="spinner-cents-label">CENTS</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overpull-bar" id="overpullBar" style="display:none">
+      <div class="overpull-label">OVERPULL</div>
+      <input type="range" class="overpull-slider" id="overpullSlider" min="0" max="40" value="0" oninput="updateOverpull(this.value)">
+      <div class="overpull-val" id="overpullVal">0%</div>
+    </div>
+
+    <div class="meter-section">
+      <div class="meter-label-row">
+        <span>♭ FLAT</span><span>-5¢</span><span>-2¢</span>
+        <span style="color:var(--green);font-weight:700">±0</span>
+        <span>+2¢</span><span>+5¢</span><span>SHARP ♯</span>
+      </div>
+      <div class="meter-bar-wrap">
+        <div class="meter-zones">
+          <div class="meter-zone zone-red-l"></div><div class="meter-zone zone-orange-l"></div>
+          <div class="meter-zone zone-yellow-l"></div><div class="meter-zone zone-green"></div>
+          <div class="meter-zone zone-yellow-r"></div><div class="meter-zone zone-orange-r"></div>
+          <div class="meter-zone zone-red-r"></div>
+        </div>
+        <div class="meter-needle" id="meterNeedle"></div>
+      </div>
+      <div style="font-size:10px;color:var(--text2);margin-top:4px;text-align:center" id="meterStatus">마이크 대기중...</div>
+    </div>
+
+    <div class="mic-section">
+      <button class="mic-btn off" id="micBtn" onclick="toggleMic()">🎙</button>
+      <div class="mic-controls">
+        <button class="ctrl-btn accent" id="autoAdvBtn" onclick="toggleAutoAdvance()">▶ AUTO ADVANCE</button>
+        <button class="ctrl-btn" onclick="prevNote()">◀ PREV</button>
+        <button class="ctrl-btn" onclick="nextNote()">NEXT ▶</button>
+        <button class="ctrl-btn" onclick="markTuned(ST.currentNote);nextNote()">✔ MARK &amp; NEXT</button>
+      </div>
+    </div>
+
+    <div class="keyboard-section">
+      <div class="keyboard-label">건반 — 클릭: 목표음 고정 / 🟠 주황: 감지음 / 🔵 파랑: 선택음 / 🟢 초록: 완료</div>
+      <div class="keyboard-outer">
+        <div class="keyboard" id="keyboard"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="section">
+      <div class="section-title">튜닝 그래프 (88건반)</div>
+      <div class="graph-canvas-wrap">
+        <canvas id="tuningGraph"></canvas>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">튜닝 통계</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="statTuned" style="color:var(--green)">0</div><div class="stat-lbl">완료</div></div>
+        <div class="stat-box"><div class="stat-val" id="statRemain" style="color:var(--yellow)">88</div><div class="stat-lbl">잔여</div></div>
+        <div class="stat-box"><div class="stat-val" id="statAvg" style="color:var(--accent)">0.0</div><div class="stat-lbl">평균편차(¢)</div></div>
+        <div class="stat-box"><div class="stat-val" id="statMax" style="color:var(--red)">0.0</div><div class="stat-lbl">최대편차(¢)</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">IH 모델 정보</div>
+      <div id="ihInfo" style="font-size:10px;color:var(--text2);line-height:1.7;">
+        타입: 중형 업라이트<br>
+        IH 계수 B:<br>
+        저음부(A0-C3): ~0.0002–0.0020<br>
+        중음부(C3-C5): ~0.0001–0.0003<br>
+        고음부(C5-C8): ~0.0003–0.0030
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">감지 음 분석</div>
+      <div id="detectedAnalysis" style="font-size:11px;color:var(--text2);line-height:1.8;">
+        마이크 활성화 후 표시됩니다
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Math.log2 폴리필
+if (!Math.log2) Math.log2 = function(x) { return Math.log(x) / Math.LN2; };
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const ST = {
+  listening: false,
+  refPitch: 440.0,
+  pianoType: 'upright_mid',
+  ihMode: 'off',
+  stretchStyle: 'pure',
+  tuningMode: 'fine',
+  currentNote: 57,   // A4 = index 57 (0=A0, 87=C8)
+  detectedFreq: null,
+  detectedNoteIdx: -1,
+  currentCents: 0,
+  overpull: 0,
+  autoAdv: false,
+  tunedNotes: new Array(88).fill(false),
+  noteDeviation: new Array(88).fill(null),
+  audioCtx: null, analyser: null, micStream: null,
+  rafId: null, spinAngle: 0,
+  inTuneTimer: null,
+  history: []
+};
+
+// ═══════════════════════════════════════════════════════════
+// 실제 피아노 인하모니시티 모델 (B계수 기반)
+// 출처: Fletcher & Rossing, Acoustics of the Piano (1991)
+// B계수는 현의 굵기·길이에 따라 달라지며 아래는 업라이트 중형 기준
+// IH correction (cents) = 1200/ln(2) * B * (n²-1) 에서
+// n=2 기준 octave stretch ≈ 3.99 * B * 1e4 (cents per note deviation)
+// ═══════════════════════════════════════════════════════════
+
+// B계수 테이블 (88건반 각각, 피아노 타입별)
+// midi 21(A0) ~ midi 108(C8)
+function getBCoeff(noteIdx, type) {
+  const midi = noteIdx + 21;
+  // 세그먼트별 B계수 (실측 평균값 기반)
+  // 업라이트 소형: 현이 짧아 중·고음부 IH 큼
+  // 콘서트: 현이 길어 저음부 IH 작고 고음부도 작음
+  const profiles = {
+    upright_small: {
+      bass:   [0.0008, 0.0025], // A0-B2 (midi 21-47)
+      tenor:  [0.00025, 0.0006],// C3-B3 (midi 48-59)
+      mid:    [0.0001, 0.00025],// C4-B4 (midi 60-71)
+      treble: [0.00025, 0.0015],// C5-B6 (midi 72-95)
+      high:   [0.0015, 0.005],  // C7-C8 (midi 96-108)
+    },
+    upright_mid: {
+      bass:   [0.0005, 0.0018],
+      tenor:  [0.00018, 0.00045],
+      mid:    [0.00008, 0.00018],
+      treble: [0.00018, 0.001],
+      high:   [0.001, 0.004],
+    },
+    grand: {
+      bass:   [0.00025, 0.0010],
+      tenor:  [0.0001, 0.00028],
+      mid:    [0.00006, 0.00012],
+      treble: [0.00012, 0.0006],
+      high:   [0.0006, 0.003],
+    },
+    concert: {
+      bass:   [0.00015, 0.0007],
+      tenor:  [0.00007, 0.0002],
+      mid:    [0.00005, 0.0001],
+      treble: [0.0001, 0.0005],
+      high:   [0.0005, 0.0025],
+    }
+  };
+  const p = profiles[type] || profiles.upright_mid;
+
+  let seg, t;
+  if (midi <= 47) {
+    seg = p.bass; t = (midi - 21) / 26;
+  } else if (midi <= 59) {
+    seg = p.tenor; t = (midi - 48) / 11;
+  } else if (midi <= 71) {
+    seg = p.mid; t = (midi - 60) / 11;
+  } else if (midi <= 95) {
+    seg = p.treble; t = (midi - 72) / 23;
+  } else {
+    seg = p.high; t = (midi - 96) / 12;
+  }
+  t = Math.max(0, Math.min(1, t));
+  return seg[0] + t * (seg[1] - seg[0]);
+}
+
+// IH 보정값 계산 (cents) — 옥타브 스트레치 기여분
+// stretch_cents(midi) = sum of per-semitone IH from A4(69) to midi
+// per semitone: dC ≈ 3.99 * B(m) * 1e4 (n=2 partial locking)
+// 저음은 음수(-), 고음은 양수(+)
+function getIHCorrection(noteIdx) {
+  if (ST.ihMode === 'off') return 0;
+  const scaleMap = { low: 0.5, mid: 1.0, high: 1.6 };
+  const scale = scaleMap[ST.ihMode] || 0;
+  const midi = noteIdx + 21;
+  let cents = 0;
+  const dir = midi >= 69 ? 1 : -1;
+  const from = midi >= 69 ? 69 : midi;
+  const to   = midi >= 69 ? midi : 69;
+  for (let m = from; m < to; m++) {
+    const idx = m - 21;
+    const B = getBCoeff(idx < 0 ? 0 : idx, ST.pianoType);
+    // per-semitone IH contribution to octave stretch
+    const dC = 3.99 * B * 1e4 / 12;
+    cents += dC;
+  }
+  return dir * cents * scale;
+}
+
+// ═══════════════════════════════════════════════════════════
+// 스트레치 스타일 (cents offset, A4=0 기준)
+// ═══════════════════════════════════════════════════════════
+const STRETCH_TABLES = {
+  pure:    Array.from({length:88}, (_,i) => 0),
+  rct:     null, // 동적 계산
+  wide:    null,
+  concert: null,
+  pure12:  null,
+};
+
+function getStretchCorrection(noteIdx) {
+  const midi = noteIdx + 21;
+  const octaveFromA4 = (midi - 69) / 12;
+  switch(ST.stretchStyle) {
+    case 'pure':    return 0;
+    case 'rct':     return octaveFromA4 >= 0 ? octaveFromA4 * 1.5 : octaveFromA4 * 1.2;
+    case 'wide':    return octaveFromA4 >= 0 ? octaveFromA4 * 2.5 : octaveFromA4 * 2.0;
+    case 'concert': return octaveFromA4 >= 0 ? octaveFromA4 * 1.8 : octaveFromA4 * 1.4;
+    case 'pure12':  return octaveFromA4 >= 0 ? octaveFromA4 * 1.0 : octaveFromA4 * 0.8;
+  }
+  return 0;
+}
+
+function getTargetFreq(noteIdx) {
+  const midi = noteIdx + 21;
+  const ih = getIHCorrection(noteIdx);
+  const str = getStretchCorrection(noteIdx);
+  const ovp = ST.tuningMode === 'pitch_raise' ? ST.overpull * 0.01 * 5 : 0; // overpull in cents
+  const base = ST.refPitch * Math.pow(2, (midi - 69) / 12);
+  return base * Math.pow(2, (ih + str + ovp) / 1200);
+}
+
+function freqToCents(f, target) {
+  if (!f || !target) return 0;
+  return 1200 * Math.log2(f / target);
+}
+
+// ═══════════════════════════════════════════════════════════
+// 88건반 레이아웃 생성 (정확한 위치 계산)
+// A0(midi21) ~ C8(midi108) = 88건반
+// 흰건반: 52개, 검은건반: 36개
+// ═══════════════════════════════════════════════════════════
+// 각 midi음의 흰건반 순서 인덱스 (흰건반만 왼쪽부터 번호)
+// 옥타브 내 chromatic -> 흰건반 offset
+const CHROM_TO_WHITE = [0,null,1,2,null,3,null,4,5,null,6,null]; // C=0 기준
+// 흰건반 기준 피치 클래스 (C,D,E,F,G,A,B = 0,2,4,5,7,9,11)
+const WHITE_PC = [0,2,4,5,7,9,11];
+
+function buildKeyboard() {
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+
+  // 실제 피아노 비율 기반
+  const WW = 18;   // 흰건반 너비 px
+  const GAP = 1;   // 흰건반 간격
+  const WH = 90;   // 흰건반 높이
+  const BW = 11;   // 검은건반 너비
+  const BH = 57;   // 검은건반 높이 (WH*63%)
+
+  // 각 건반의 정보 계산
+  // midi 21(A0) ~ 108(C8)
+  // pitch class: C=0,C#=1,D=2,D#=3,E=4,F=5,F#=6,G=7,G#=8,A=9,A#=10,B=11
+  const IS_BLACK = [0,1,0,1,0,0,1,0,1,0,1,0]; // C 기준, 1=검은건반
+
+  // 흰건반 순서 먼저 계산
+  let whiteIdx = 0;
+  const keys = [];
+  for (let i = 0; i < 88; i++) {
+    const midi = i + 21;
+    const pc = midi % 12;
+    const isBlack = IS_BLACK[pc] === 1;
+    keys.push({ i, midi, pc, isBlack, wi: isBlack ? -1 : whiteIdx });
+    if (!isBlack) whiteIdx++;
+  }
+  // whiteIdx == 52
+
+  const totalW = whiteIdx * (WW + GAP) - GAP;
+  kb.style.width = totalW + 'px';
+  kb.style.height = WH + 'px';
+  kb.style.position = 'relative';
+
+  // 흰건반 먼저 렌더
+  keys.filter(k => !k.isBlack).forEach(k => {
+    const el = document.createElement('div');
+    el.className = 'wkey';
+    el.dataset.idx = k.i;
+    el.style.cssText = [
+      'position:absolute',
+      'top:0',
+      'left:' + (k.wi * (WW + GAP)) + 'px',
+      'width:' + WW + 'px',
+      'height:' + WH + 'px',
+      'z-index:1'
+    ].join(';');
+    el.onclick = () => selectNote(k.i);
+    kb.appendChild(el);
+  });
+
+  // 검은건반: 왼쪽 흰건반 오른쪽에 정밀 배치
+  // 각 pc별 왼쪽 흰건반으로부터의 오프셋 (실제 피아노 비율)
+  // C#(1): C 오른쪽, D#(3): D 오른쪽, F#(6): F 오른쪽, G#(8): G 오른쪽, A#(10): A 오른쪽
+  // 그룹별 오프셋 비율 (0~1, 흰건반 너비 기준)
+  const BLACK_RATIO = {
+    1:  0.60,  // C# — C 기준
+    3:  0.65,  // D# — D 기준
+    6:  0.58,  // F# — F 기준
+    8:  0.62,  // G# — G 기준
+    10: 0.66,  // A# — A 기준
+  };
+
+  keys.filter(k => k.isBlack).forEach(k => {
+    // 왼쪽 흰건반 찾기
+    let leftWhite = null;
+    for (let j = k.i - 1; j >= 0; j--) {
+      if (!keys[j].isBlack) { leftWhite = keys[j]; break; }
+    }
+    if (!leftWhite) return;
+    const ratio = BLACK_RATIO[k.pc] || 0.60;
+    const leftX = leftWhite.wi * (WW + GAP);
+    const bLeft = leftX + WW * ratio - BW / 2;
+
+    const el = document.createElement('div');
+    el.className = 'bkey';
+    el.dataset.idx = k.i;
+    el.style.cssText = [
+      'position:absolute',
+      'top:0',
+      'left:' + bLeft.toFixed(1) + 'px',
+      'width:' + BW + 'px',
+      'height:' + BH + 'px',
+      'z-index:3'
+    ].join(';');
+    el.onclick = () => selectNote(k.i);
+    kb.appendChild(el);
+  });
+
+  updateKeyboardHighlight();
+}
+
+function updateKeyboardHighlight() {
+  document.querySelectorAll('.wkey,.bkey').forEach(el => {
+    const i = parseInt(el.dataset.idx);
+    el.classList.remove('active-key','detected-key','tuned');
+    if (i === ST.currentNote) el.classList.add('active-key');
+    else if (i === ST.detectedNoteIdx) el.classList.add('detected-key');
+    else if (ST.tunedNotes[i]) el.classList.add('tuned');
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// 감지된 주파수 → 가장 가까운 건반 인덱스
+// ═══════════════════════════════════════════════════════════
+function freqToNoteIdx(freq) {
+  if (!freq || freq <= 0) return -1;
+  const midi = 69 + 12 * Math.log2(freq / ST.refPitch);
+  const midiRound = Math.round(midi);
+  const idx = midiRound - 21;
+  if (idx < 0 || idx > 87) return -1;
+  return idx;
+}
+
+function noteIdxToName(idx) {
+  if (idx < 0 || idx > 87) return '–';
+  const midi = idx + 21;
+  const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const pc = midi % 12;
+  const oct = Math.floor(midi / 12) - 1;
+  return NAMES[pc] + oct;
+}
+
+// ═══════════════════════════════════════════════════════════
+// 오디오 엔진 — 저음/고음부 강화 피치 감지
+// ═══════════════════════════════════════════════════════════
+async function toggleMic() {
+  if (ST.listening) { stopMic(); return; }
+  await startMic();
+}
+
+async function startMic() {
+  // AudioContext 생성 — sampleRate 강제 없이 브라우저 기본값 사용
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) { showMicError('이 브라우저는 Web Audio API를 지원하지 않습니다.'); return; }
+
+    ST.audioCtx = new AudioCtx();
+    // iOS Safari: suspended 상태일 수 있음 → resume
+    if (ST.audioCtx.state === 'suspended') await ST.audioCtx.resume();
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+        // sampleRate 강제하지 않음 — 브라우저/기기 기본값 사용
+      }
+    });
+
+    ST.micStream = stream;
+    const source = ST.audioCtx.createMediaStreamSource(stream);
+    const sr = ST.audioCtx.sampleRate; // 실제 샘플레이트 확인
+
+    // ── Analyser 설정 ──
+    // fftSize: 브라우저 최대 지원값 32768 이하로 안전하게
+    ST.analyserLow = ST.audioCtx.createAnalyser();
+    ST.analyserLow.fftSize = 32768;          // 저음부: 주파수 해상도 최대화
+    ST.analyserLow.smoothingTimeConstant = 0.4;
+
+    ST.analyser = ST.audioCtx.createAnalyser();
+    ST.analyser.fftSize = 16384;             // 중음부
+    ST.analyser.smoothingTimeConstant = 0.25;
+
+    ST.analyserHigh = ST.audioCtx.createAnalyser();
+    ST.analyserHigh.fftSize = 4096;          // 고음부: 시간 해상도 우선
+    ST.analyserHigh.smoothingTimeConstant = 0.1;
+
+    // ── 필터 ──
+    ST.lpf = ST.audioCtx.createBiquadFilter();
+    ST.lpf.type = 'lowpass';
+    ST.lpf.frequency.value = 400;
+    ST.lpf.Q.value = 0.7;
+
+    ST.hpf = ST.audioCtx.createBiquadFilter();
+    ST.hpf.type = 'highpass';
+    ST.hpf.frequency.value = 700;
+    ST.hpf.Q.value = 0.7;
+
+    // ── 연결 ──
+    source.connect(ST.lpf);
+    ST.lpf.connect(ST.analyserLow);   // 저음용
+    source.connect(ST.analyser);       // 중음용 (필터 없이)
+    source.connect(ST.hpf);
+    ST.hpf.connect(ST.analyserHigh);  // 고음용
+
+    ST.listening = true;
+    ST._stopFlag = false;
+    document.getElementById('micBtn').className = 'mic-btn on';
+    document.getElementById('statusBadge').className = 'status-badge active';
+    document.getElementById('statusBadge').textContent = '● ACTIVE';
+
+    detectLoop();
+  } catch(e) {
+    showMicError(e);
+  }
+}
+
+function showMicError(e) {
+  const msg = typeof e === 'string' ? e : (e.name === 'NotAllowedError'
+    ? '마이크 권한이 거부되었습니다.
+브라우저 설정에서 마이크 권한을 허용해주세요.'
+    : e.name === 'NotFoundError'
+    ? '마이크를 찾을 수 없습니다.
+마이크가 연결되어 있는지 확인해주세요.'
+    : e.name === 'NotSupportedError' || e.name === 'SecurityError'
+    ? 'HTTPS 환경에서만 마이크를 사용할 수 있습니다.'
+    : '마이크 오류: ' + (e.message || e));
+  alert(msg);
+  document.getElementById('micBtn').className = 'mic-btn off';
+}
+
+function stopMic() {
+  ST._stopFlag = true;
+  if (ST.rafId) { cancelAnimationFrame(ST.rafId); ST.rafId = null; }
+  if (ST.micStream) { ST.micStream.getTracks().forEach(t => t.stop()); ST.micStream = null; }
+  if (ST.audioCtx) {
+    ST.audioCtx.close().catch(() => {});
+    ST.audioCtx = null;
+  }
+  ST.listening = false;
+  ST.detectedFreq = null;
+  ST.detectedNoteIdx = -1;
+  document.getElementById('micBtn').className = 'mic-btn off';
+  document.getElementById('statusBadge').className = 'status-badge ready';
+  document.getElementById('statusBadge').textContent = '● STANDBY';
+  updateDisplay(null);
+  updateKeyboardHighlight();
+}
+
+// 현재 음역에 맞는 analyser 반환
+function getBestAnalyser() {
+  if (!ST.audioCtx) return null;
+  const midi = ST.currentNote + 21;
+  if (midi <= 47) return ST.analyserLow;   // A0~B2 저음부
+  if (midi >= 84) return ST.analyserHigh;  // C7~C8 고음부
+  return ST.analyser;
+}
+
+function detectLoop() {
+  // 재사용 가능한 버퍼 (최대 크기로 한 번만 할당)
+  const maxSize = 32768;
+  const timeBuf = new Float32Array(maxSize);
+
+  function loop() {
+    if (ST._stopFlag || !ST.listening || !ST.audioCtx) return;
+
+    const an = getBestAnalyser();
+    if (!an) { ST.rafId = requestAnimationFrame(loop); return; }
+
+    // 현재 analyser fftSize에 맞는 슬라이스 사용
+    const sz = an.fftSize;
+    const buf = sz <= maxSize ? timeBuf.subarray(0, sz) : new Float32Array(sz);
+    an.getFloatTimeDomainData(buf);
+
+    const midi = ST.currentNote + 21;
+    let freq = -1;
+
+    if (midi <= 47) {
+      // 저음부: HPS 우선, 실패시 autocorrelation
+      freq = pitchHPS(an, ST.audioCtx.sampleRate);
+      if (freq < 0) freq = autoCorrelate(buf, ST.audioCtx.sampleRate);
+    } else if (midi >= 84) {
+      // 고음부: zero-crossing 우선, 실패시 autocorrelation
+      freq = pitchZeroCross(buf, ST.audioCtx.sampleRate);
+      if (freq < 0) freq = autoCorrelate(buf, ST.audioCtx.sampleRate);
+    } else {
+      freq = autoCorrelate(buf, ST.audioCtx.sampleRate);
+    }
+
+    ST.detectedFreq = (freq > 20 && freq < 5200) ? freq : null;
+    ST.detectedNoteIdx = freqToNoteIdx(ST.detectedFreq);
+    updateDisplay(ST.detectedFreq);
+    updateKeyboardHighlight();
+    ST.rafId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// ─── McLeod NSDF Autocorrelation — 성능 최적화 버전 ───
+function autoCorrelate(buf, sr) {
+  const SIZE = buf.length;
+  const HALF = SIZE >> 1;
+
+  // RMS 체크
+  let rms = 0;
+  for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / SIZE);
+  if (rms < 0.006) return -1;
+
+  // NSDF 계산 — O(n) 누적합 방식으로 O(n²) 회피
+  const nsdf = new Float32Array(HALF);
+  // r(tau): autocorrelation / m(tau): normalization
+  let sumSq = 0;
+  for (let i = 0; i < SIZE; i++) sumSq += buf[i] * buf[i];
+  let m = sumSq * 2;
+
+  // 슬라이딩 dot product (FFT 없이 직접 — 버퍼 크기 제한으로 충분히 빠름)
+  // 단, 크기가 크면 decimation 적용
+  const STEP = SIZE > 8192 ? Math.ceil(SIZE / 8192) : 1;
+  const EFFECTIVE = Math.floor(HALF / STEP);
+
+  for (let tau = 1; tau < HALF; tau++) {
+    let num = 0;
+    for (let j = 0; j < HALF; j += STEP) num += buf[j] * buf[j + tau];
+    num *= STEP;
+    m -= (buf[tau - 1] * buf[tau - 1] + buf[SIZE - tau] * buf[SIZE - tau]);
+    nsdf[tau] = m > 1e-10 ? 2 * num / m : 0;
+  }
+
+  // 최대 피크 탐색
+  let maxVal = -1, maxTau = -1, t = 1;
+  while (t < HALF && nsdf[t] > 0) t++;
+  while (t < HALF && nsdf[t] <= 0) t++;
+  while (t < HALF) {
+    if (nsdf[t] > maxVal) { maxVal = nsdf[t]; maxTau = t; }
+    t++;
+    if (t < HALF && nsdf[t] < 0) {
+      if (maxVal > 0.75) break;
+      while (t < HALF && nsdf[t] <= 0) t++;
+      maxVal = -1;
+    }
+  }
+  if (maxTau < 2 || maxVal < 0.55) return -1;
+
+  // 포물선 보간
+  const y0 = nsdf[maxTau - 1];
+  const y1 = nsdf[maxTau];
+  const y2 = maxTau < HALF - 1 ? nsdf[maxTau + 1] : y1;
+  const denom = 2 * (2 * y1 - y2 - y0);
+  const refined = denom !== 0 ? maxTau + (y2 - y0) / denom : maxTau;
+  return sr / refined;
+}
+
+// ─── HPS (저음부 — FFT 스펙트럼 기반) ───
+function pitchHPS(analyser, sr) {
+  const N = analyser.frequencyBinCount; // = fftSize / 2
+  const freqBuf = new Float32Array(N);
+  analyser.getFloatFrequencyData(freqBuf);
+
+  // dB → linear magnitude
+  const mag = new Float32Array(N);
+  for (let i = 0; i < N; i++) mag[i] = Math.pow(10, freqBuf[i] / 20);
+
+  // HPS: 2~4차 배음 곱
+  const maxHarm = 4;
+  const hpsLen = Math.floor(N / maxHarm);
+  const hps = new Float32Array(hpsLen);
+  for (let i = 1; i < hpsLen; i++) {
+    hps[i] = mag[i];
+    for (let h = 2; h <= maxHarm; h++) {
+      hps[i] *= mag[Math.min(N - 1, Math.round(i * h))];
+    }
+  }
+
+  // 피아노 저음역 탐색 범위: 27Hz(A0)~250Hz
+  const fRes = sr / analyser.fftSize; // bin당 Hz (= sr / fftSize, NOT *2)
+  const minBin = Math.max(1, Math.floor(27 / fRes));
+  const maxBin = Math.min(hpsLen - 1, Math.floor(250 / fRes));
+
+  let bestBin = minBin, bestVal = 0;
+  for (let i = minBin; i <= maxBin; i++) {
+    if (hps[i] > bestVal) { bestVal = hps[i]; bestBin = i; }
+  }
+  if (bestVal < 1e-8) return -1;
+
+  // 포물선 보간
+  const b0 = bestBin > 0 ? hps[bestBin - 1] : hps[bestBin];
+  const b1 = hps[bestBin];
+  const b2 = bestBin < hpsLen - 1 ? hps[bestBin + 1] : hps[bestBin];
+  const denom = 2 * (2 * b1 - b2 - b0);
+  const refined = denom !== 0 ? bestBin + (b2 - b0) / denom : bestBin;
+  return refined * fRes;
+}
+
+// ─── Zero-crossing (고음부) ───
+function pitchZeroCross(buf, sr) {
+  let rms = 0;
+  for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+  if (Math.sqrt(rms / buf.length) < 0.01) return -1;
+
+  // 양의 방향 zero-crossing만 수집
+  const cross = [];
+  for (let i = 1; i < buf.length; i++) {
+    if (buf[i - 1] < 0 && buf[i] >= 0) {
+      // 선형 보간으로 정밀 위치
+      const frac = buf[i - 1] / (buf[i - 1] - buf[i]);
+      cross.push(i - 1 + frac);
+    }
+  }
+  if (cross.length < 4) return -1;
+
+  const periods = [];
+  for (let i = 1; i < cross.length; i++) periods.push(cross[i] - cross[i - 1]);
+  // 중간값(median) 사용 — 이상치 제거
+  periods.sort((a, b) => a - b);
+  const med = periods[Math.floor(periods.length / 2)];
+  const freq = sr / med;
+  return (freq > 500 && freq < 5200) ? freq : -1;
+}
+
+// ═══════════════════════════════════════════════════════════
+// DISPLAY UPDATE
+// ═══════════════════════════════════════════════════════════
+function updateDisplay(freq) {
+  const target = getTargetFreq(ST.currentNote);
+  const ih = getIHCorrection(ST.currentNote);
+  const cents = freq ? freqToCents(freq, target) : 0;
+  ST.currentCents = cents;
+
+  document.getElementById('targetHz').textContent = target.toFixed(2);
+  document.getElementById('detectedHz').textContent = (freq && isFinite(freq)) ? freq.toFixed(2) : '–';
+  document.getElementById('ihCorr').textContent = ih.toFixed(2);
+  document.getElementById('ihValDisplay').textContent = ih.toFixed(2) + '¢';
+  document.getElementById('detectedNoteName').textContent = freq ? noteIdxToName(ST.detectedNoteIdx) : '–';
+
+  // 감지음 분석 패널
+  if (freq) {
+    const midi = ST.currentNote + 21;
+    const B = getBCoeff(ST.currentNote, ST.pianoType);
+    document.getElementById('detectedAnalysis').innerHTML =
+      `감지음: <b style="color:var(--accent)">${noteIdxToName(ST.detectedNoteIdx)}</b> (${freq.toFixed(2)} Hz)<br>` +
+      `목표음: <b style="color:white">${noteIdxToName(ST.currentNote)}</b> (${target.toFixed(2)} Hz)<br>` +
+      `편차: <b style="color:${Math.abs(cents)<0.5?'var(--green)':Math.abs(cents)<2?'var(--yellow)':'var(--red)'}">${(cents>=0?'+':'')}${cents.toFixed(2)}¢</b><br>` +
+      `IH 계수 B: ${B.toFixed(6)}<br>` +
+      `IH 보정: ${ih.toFixed(2)}¢`;
+  } else {
+    document.getElementById('detectedAnalysis').textContent = '마이크 활성화 후 표시됩니다';
+  }
+
+  // Spinner
+  drawSpinner(cents, freq !== null);
+
+  // Meter
+  const pct = Math.max(0, Math.min(1, (cents + 10) / 20));
+  const needle = document.getElementById('meterNeedle');
+  needle.style.left = (pct * 100) + '%';
+  needle.className = 'meter-needle' + (Math.abs(cents) < 0.5 ? ' intune' : cents > 0 ? ' sharp' : ' flat');
+
+  const centsEl = document.getElementById('spinnerCents');
+  const sign = cents >= 0 ? '+' : '';
+  centsEl.textContent = sign + cents.toFixed(2);
+  centsEl.style.color = Math.abs(cents) < 0.5 ? 'var(--green)' : Math.abs(cents) < 2 ? 'var(--yellow)' : 'var(--red)';
+
+  document.getElementById('meterStatus').textContent = freq
+    ? (Math.abs(cents) < 0.3 ? '✅ 정확 (±0.3¢ 이내)' : Math.abs(cents) < 1 ? '🟡 근접' : `편차 ${sign}${cents.toFixed(2)}¢`)
+    : '마이크 대기중...';
+
+  // Auto-advance
+  if (ST.autoAdv && freq && Math.abs(cents) < 0.5) {
+    if (!ST.inTuneTimer) {
+      ST.inTuneTimer = setTimeout(() => {
+        markTuned(ST.currentNote); nextNote(); ST.inTuneTimer = null;
+      }, 1500);
+    }
+  } else {
+    if (ST.inTuneTimer) { clearTimeout(ST.inTuneTimer); ST.inTuneTimer = null; }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// SPINNER
+// ═══════════════════════════════════════════════════════════
+function drawSpinner(cents, active) {
+  const canvas = document.getElementById('spinnerCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, cx = W/2, cy = H/2, r = Math.min(W,H)/2 * 0.78;
+  ctx.clearRect(0, 0, W, H);
+  if (!active) {
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.strokeStyle = 'rgba(0,212,255,0.15)'; ctx.lineWidth = 2; ctx.stroke();
+    return;
+  }
+  ST.spinAngle += cents * 0.04;
+  const inTune = Math.abs(cents) < 0.5;
+  const ringColor = inTune ? '#00e676' : Math.abs(cents) < 2 ? '#ffd600' : '#ff1744';
+
+  for (let i = 0; i < 60; i++) {
+    const angle = (i/60)*Math.PI*2 + ST.spinAngle;
+    const isMajor = i % 5 === 0;
+    const len = isMajor ? 13 : 6;
+    const alpha = isMajor ? 0.7 : 0.3;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(angle)*r, cy + Math.sin(angle)*r);
+    ctx.lineTo(cx + Math.cos(angle)*(r-len), cy + Math.sin(angle)*(r-len));
+    ctx.strokeStyle = `rgba(0,212,255,${alpha})`;
+    ctx.lineWidth = isMajor ? 2 : 1; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle = inTune ? ringColor : 'rgba(0,212,255,0.4)';
+  ctx.lineWidth = inTune ? 3 : 1.5; ctx.stroke();
+
+  if (inTune) {
+    const grd = ctx.createRadialGradient(cx,cy,0,cx,cy,50);
+    grd.addColorStop(0,'rgba(0,230,118,0.3)'); grd.addColorStop(1,'transparent');
+    ctx.beginPath(); ctx.arc(cx,cy,50,0,Math.PI*2); ctx.fillStyle = grd; ctx.fill();
+  }
+  const pa = -Math.PI/2;
+  ctx.beginPath();
+  ctx.moveTo(cx+Math.cos(pa)*(r+8), cy+Math.sin(pa)*(r+8));
+  ctx.lineTo(cx+Math.cos(pa)*(r-18), cy+Math.sin(pa)*(r-18));
+  ctx.strokeStyle = ringColor; ctx.lineWidth = 3; ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2);
+  ctx.fillStyle = ringColor; ctx.fill();
+}
+
+// ═══════════════════════════════════════════════════════════
+// NOTE SELECT
+// ═══════════════════════════════════════════════════════════
+function selectNote(idx) {
+  ST.currentNote = idx;
+  const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const midi = idx + 21;
+  const name = NAMES[midi % 12];
+  const oct = Math.floor(midi/12) - 1;
+  document.getElementById('noteNameBig').innerHTML = name + '<span class="note-octave">' + oct + '</span>';
+  updateKeyboardHighlight();
+  updateDisplay(ST.detectedFreq);
+  updateGraph();
+}
+function nextNote() { if (ST.currentNote < 87) selectNote(ST.currentNote + 1); }
+function prevNote() { if (ST.currentNote > 0) selectNote(ST.currentNote - 1); }
+function markTuned(idx) {
+  ST.tunedNotes[idx] = true;
+  ST.noteDeviation[idx] = ST.currentCents;
+  updateKeyboardHighlight(); updateStats(); updateGraph();
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════
+function changePitch(d) {
+  ST.refPitch = Math.max(415, Math.min(466, ST.refPitch + d * 0.5));
+  document.getElementById('pitchDisplay').textContent = ST.refPitch.toFixed(1);
+  document.getElementById('pitchInput').value = ST.refPitch.toFixed(1);
+  updateDisplay(ST.detectedFreq);
+}
+function updatePitchFromInput() {
+  const v = parseFloat(document.getElementById('pitchInput').value);
+  if (v >= 415 && v <= 466) { ST.refPitch = v; document.getElementById('pitchDisplay').textContent = v.toFixed(1); updateDisplay(ST.detectedFreq); }
+}
+function setPitch(v) {
+  ST.refPitch = v;
+  document.getElementById('pitchDisplay').textContent = v.toFixed(1);
+  document.getElementById('pitchInput').value = v.toFixed(1);
+  updateDisplay(ST.detectedFreq);
+}
+function setPianoType(type, btn) {
+  ST.pianoType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateDisplay(ST.detectedFreq); updateGraph();
+}
+function setIH(mode, btn) {
+  ST.ihMode = mode;
+  document.querySelectorAll('.ih-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateDisplay(ST.detectedFreq); updateGraph();
+}
+function setStretch(style, el) {
+  ST.stretchStyle = style;
+  document.querySelectorAll('.stretch-item').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  updateDisplay(ST.detectedFreq); updateGraph();
+}
+function setMode(mode, tab) {
+  ST.tuningMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('overpullBar').style.display = mode === 'pitch_raise' ? 'flex' : 'none';
+}
+function updateOverpull(v) {
+  ST.overpull = parseInt(v);
+  document.getElementById('overpullVal').textContent = v + '%';
+  document.getElementById('overpullDisp').textContent = v;
+}
+function toggleAutoAdvance() {
+  ST.autoAdv = !ST.autoAdv;
+  const btn = document.getElementById('autoAdvBtn');
+  btn.style.background = ST.autoAdv ? 'rgba(0,230,118,0.2)' : 'rgba(0,212,255,0.1)';
+  btn.style.borderColor = ST.autoAdv ? 'var(--green)' : 'var(--accent)';
+  btn.style.color = ST.autoAdv ? 'var(--green)' : 'var(--accent)';
+}
+
+// ═══════════════════════════════════════════════════════════
+// GRAPH
+// ═══════════════════════════════════════════════════════════
+function updateGraph() {
+  const canvas = document.getElementById('tuningGraph');
+  const W = canvas.parentElement.clientWidth - 14 || 190;
+  canvas.width = W; canvas.height = 150;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, 150);
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(0,0,W,150);
+
+  // Grid
+  for (let i = 0; i <= 4; i++) {
+    ctx.beginPath(); ctx.moveTo(0, i*37.5); ctx.lineTo(W, i*37.5);
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(0,75); ctx.lineTo(W,75);
+  ctx.strokeStyle = 'rgba(0,212,255,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+
+  // Stretch curve
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(0,212,255,0.5)'; ctx.lineWidth = 1.5;
+  for (let i = 0; i < 88; i++) {
+    const x = (i/87)*W;
+    const c = getStretchCorrection(i) + getIHCorrection(i);
+    const y = 75 - (c/15)*75;
+    i === 0 ? ctx.moveTo(x, Math.max(0,Math.min(150,y))) : ctx.lineTo(x, Math.max(0,Math.min(150,y)));
+  }
+  ctx.stroke();
+
+  // Tuned dots
+  for (let i = 0; i < 88; i++) {
+    if (!ST.tunedNotes[i]) continue;
+    const x = (i/87)*W;
+    const dev = ST.noteDeviation[i] || 0;
+    const y = 75 - (dev/15)*75;
+    ctx.beginPath(); ctx.arc(x, Math.max(0,Math.min(150,y)), 2.5, 0, Math.PI*2);
+    ctx.fillStyle = '#00e676'; ctx.fill();
+  }
+
+  // Current note
+  const cx2 = (ST.currentNote/87)*W;
+  ctx.beginPath(); ctx.moveTo(cx2,0); ctx.lineTo(cx2,150);
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1;
+  ctx.setLineDash([2,3]); ctx.stroke(); ctx.setLineDash([]);
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════════════
+function updateStats() {
+  const tuned = ST.tunedNotes.filter(Boolean).length;
+  document.getElementById('statTuned').textContent = tuned;
+  document.getElementById('statRemain').textContent = 88 - tuned;
+  const devs = ST.noteDeviation.filter(v => v !== null);
+  if (devs.length) {
+    document.getElementById('statAvg').textContent = (devs.reduce((a,b) => a+Math.abs(b), 0)/devs.length).toFixed(1);
+    document.getElementById('statMax').textContent = Math.max(...devs.map(Math.abs)).toFixed(1);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// HISTORY & EXPORT
+// ═══════════════════════════════════════════════════════════
+function saveRecord() {
+  ST.history.unshift({
+    date: new Date().toLocaleDateString('ko-KR'),
+    time: new Date().toLocaleTimeString('ko-KR', {hour:'2-digit',minute:'2-digit'}),
+    brand: document.getElementById('pianoBrand').value || '미입력',
+    pitch: ST.refPitch,
+    tuned: ST.tunedNotes.filter(Boolean).length
+  });
+  const list = document.getElementById('historyList');
+  list.innerHTML = ST.history.slice(0,6).map(r =>
+    `<div class="history-item"><div><div style="color:var(--text)">${r.brand}</div><div style="font-size:10px;color:var(--text2)">${r.date} ${r.time}</div></div><div style="font-size:11px;color:var(--green)">${r.tuned}/88</div></div>`
+  ).join('');
+}
+function exportJSON() {
+  const data = {
+    date: new Date().toISOString(),
+    referencePitch: ST.refPitch, pianoType: ST.pianoType,
+    stretchStyle: ST.stretchStyle, ihMode: ST.ihMode,
+    brand: document.getElementById('pianoBrand').value,
+    model: document.getElementById('pianoModel').value,
+    serial: document.getElementById('pianoSerial').value,
+    customer: document.getElementById('customerName').value,
+    tunedNotes: ST.tunedNotes, deviation: ST.noteDeviation
+  };
+  const a = document.createElement('a');
+  a.href = 'data:application/json,' + encodeURIComponent(JSON.stringify(data, null, 2));
+  a.download = 'tuning_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+// ═══════════════════════════════════════════════════════════
+// CLOCK & INIT
+// ═══════════════════════════════════════════════════════════
+setInterval(() => {
+  document.getElementById('currentTime').textContent =
+    new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}, 1000);
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') nextNote();
+  else if (e.key === 'ArrowLeft') prevNote();
+  else if (e.key === ' ') { e.preventDefault(); toggleMic(); }
+  else if (e.key === 'Enter') { markTuned(ST.currentNote); nextNote(); }
+});
+
+buildKeyboard();
+selectNote(57); // A4
+updateGraph();
+// 대기 중 스피너 링 애니메이션 (canvas 속성 변경 없이)
+let _idleAngle = 0;
+(function idleLoop() {
+  if (!ST.listening) {
+    const canvas = document.getElementById('spinnerCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const cx = W/2, cy = H/2, r = Math.min(W,H)/2 * 0.78;
+    ctx.clearRect(0,0,W,H);
+    _idleAngle += 0.008;
+    // 천천히 회전하는 점선 링
+    for (let i = 0; i < 24; i++) {
+      const a = (i/24)*Math.PI*2 + _idleAngle;
+      const alpha = 0.08 + 0.12*(Math.sin(i/24*Math.PI*2 + _idleAngle*3)*0.5+0.5);
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a)*r, cy + Math.sin(a)*r, 2.5, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(0,212,255,${alpha.toFixed(2)})`;
+      ctx.fill();
+    }
+    // 중앙 텍스트
+    ctx.fillStyle = 'rgba(144,202,249,0.4)';
+    ctx.font = 'bold 11px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText('STANDBY', cx, cy+4);
+  }
+  requestAnimationFrame(idleLoop);
+})();
+</script>
+</body>
+</html>
